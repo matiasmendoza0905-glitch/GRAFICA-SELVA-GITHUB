@@ -1,0 +1,129 @@
+/* ============================================================
+   carrusel.css — carrusel 3D del catálogo (solo las tarjetas)
+   Colores y fuente: los mismos de tu página (variables de styles.css).
+   ============================================================ */
+
+/* ---------- Botones para cambiar de vista ---------- */
+.cv-vista{display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:#f3f8f6;border:1.5px solid var(--cg-line,#d9e8e4)}
+.cv-vista-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:99px;background:transparent;cursor:pointer;
+  font:700 .8rem var(--fuente-principal,"Montserrat",system-ui,sans-serif);color:var(--cg-v,#0b6b5c);transition:background .25s,color .25s,box-shadow .25s}
+.cv-vista-btn:hover{background:#e0f4ee}
+.cv-vista-btn[aria-pressed="true"]{background:var(--cg-v,#0b6b5c);color:#fff;box-shadow:0 6px 14px rgba(11,107,92,.28)}
+.catalogo-barra-estado{row-gap:12px}
+.catalogo-barra-estado .cv-vista{margin-left:auto;margin-right:14px}
+@media (max-width:620px){.catalogo-barra-estado .cv-vista{margin:0 auto 0 0}}
+
+/* ---------- Escena: vitrina oscura con luces de la marca ---------- */
+.cv-escena{position:relative}
+.cv-escena:not(.cv-on) .cv-fondo,
+.cv-escena:not(.cv-on) .cv-ctrl{display:none}
+
+.cv-escena.cv-on{overflow:hidden;isolation:isolate;border-radius:var(--radio-xl,34px);padding:34px 0 16px;margin-bottom:1.6rem;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #0b6b5c 0%, transparent 60%),
+    linear-gradient(165deg,#021f1a 0%,#033a31 45%,#04493d 100%);
+  border:1px solid rgba(53,214,192,.35);
+  box-shadow:0 30px 70px -30px rgba(2,31,26,.75), inset 0 1px 0 rgba(255,255,255,.08)}
+/* borde de luz que recorre el marco */
+.cv-escena.cv-on::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:3;
+  background:conic-gradient(from var(--cv-ang,0deg),transparent 0 70%,#35d6c0 78%,#e91e83 86%,#f5b82e 92%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+          mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:cvBorde 7s linear infinite}
+@property --cv-ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes cvBorde{to{--cv-ang:360deg}}
+
+.cv-fondo{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+
+/* luces de color */
+.cv-orbe{position:absolute;border-radius:50%;filter:blur(70px);mix-blend-mode:screen;opacity:.55;animation:cvOrbe 18s ease-in-out infinite alternate}
+.cv-orbe-1{width:420px;height:420px;left:-120px;top:-140px;background:#35d6c0}
+.cv-orbe-2{width:360px;height:360px;right:-110px;top:20%;background:#e91e83;opacity:.4;animation-duration:22s;animation-delay:-6s}
+.cv-orbe-3{width:300px;height:300px;left:38%;bottom:-170px;background:#f5b82e;opacity:.3;animation-duration:26s;animation-delay:-12s}
+@keyframes cvOrbe{0%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,40px) scale(1.15)}100%{transform:translate(-40px,20px) scale(.92)}}
+
+/* trama de puntos de imprenta, más visible en las esquinas */
+.cv-trama{position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,.22) 1.2px,transparent 1.8px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(ellipse at center,transparent 35%,#000 85%);
+          mask-image:radial-gradient(ellipse at center,transparent 35%,#000 85%)}
+
+/* marca de agua */
+.cv-marca{position:absolute;left:50%;top:44%;translate:-50% -50%;white-space:nowrap;
+  font:900 clamp(7rem,22vw,16rem)/1 var(--fuente-principal,"Montserrat",system-ui,sans-serif);letter-spacing:.06em;
+  color:transparent;-webkit-text-stroke:1.5px rgba(53,214,192,.16)}
+
+/* foco de luz desde arriba y piso brillante bajo la tarjeta central */
+.cv-foco{position:absolute;left:50%;top:-10%;width:min(520px,80%);height:110%;translate:-50% 0;
+  background:linear-gradient(180deg,rgba(191,245,234,.20),rgba(191,245,234,.05) 60%,transparent);
+  clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);filter:blur(6px)}
+.cv-piso{position:absolute;left:50%;bottom:62px;width:min(640px,90%);height:90px;translate:-50% 0;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(53,214,192,.55) 0%,rgba(53,214,192,.12) 45%,transparent 70%);filter:blur(4px)}
+
+/* anillos finos + texto que gira */
+.cv-anillo{position:absolute;left:50%;top:43%;width:min(110vw,640px);aspect-ratio:1;translate:-50% -50%;overflow:visible}
+.cv-aro{fill:none;stroke:url(#cvLinea);stroke-width:1.2;opacity:.35}
+.cv-aro-1{stroke-dasharray:2 10;opacity:.5;transform-origin:300px 300px;animation:cvGiro 120s linear infinite}
+.cv-aro-2{opacity:.28}
+.cv-aro-3{stroke-dasharray:60 14;opacity:.22;transform-origin:300px 300px;animation:cvGiro 80s linear infinite reverse}
+.cv-anillo-giro{transform-origin:300px 300px}
+.cv-anillo-texto{font-family:var(--fuente-principal,"Montserrat",system-ui,sans-serif);font-weight:800;font-size:20px;letter-spacing:.32em;fill:rgba(255,255,255,.55)}
+.cv-pto{fill:#f5b82e}
+@keyframes cvGiro{to{transform:rotate(360deg)}}
+
+/* controles sobre fondo oscuro */
+.cv-escena.cv-on .cv-cuenta{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#e6fbf6;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:none}
+.cv-escena.cv-on .cv-cuenta b{color:#ff6db4}
+.cv-escena.cv-on .cv-flecha{background:rgba(255,255,255,.92);border-color:transparent}
+
+/* ---------- Tarjetas dentro del carrusel ---------- */
+.catalogo-grid.cv-on{display:block !important;position:relative;z-index:1;width:100%;margin:0 !important;
+  perspective:1500px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline-offset:-4px;border-radius:var(--radio-lg,24px)}
+.catalogo-grid.cv-on.cv-arrastrando{cursor:grabbing}
+.cv-on .cg-card{position:absolute;left:50%;top:18px;width:var(--cv-w,320px);margin-left:calc(var(--cv-w,320px) / -2);
+  opacity:0;translate:0 0;backface-visibility:hidden;transform-origin:50% 55%;
+  box-shadow:0 22px 40px -18px rgba(0,0,0,.6);
+  transition:box-shadow .3s !important;
+  animation:cvFlota 6s ease-in-out infinite;animation-delay:calc(var(--k,0) * -.9s)}
+.cv-on .cg-card:not(.cv-vis){animation:none}
+.cv-on .cg-card.cv-vis{will-change:transform,opacity,filter}
+.cv-on .cg-card.cv-activa{box-shadow:0 40px 70px -24px rgba(0,0,0,.7),0 0 0 2px rgba(53,214,192,.55),0 0 40px rgba(53,214,192,.25)}
+.cv-on .cg-card:not(.cv-activa){cursor:pointer}
+.cv-on .cg-card:not(.cv-activa) .cg-acc{pointer-events:none}
+.cv-on .cg-ph img{pointer-events:none;-webkit-user-drag:none}
+@keyframes cvFlota{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.cv-escena.cv-fuera .cg-card,.cv-escena.cv-fuera .cv-aro,.cv-escena.cv-fuera .cv-orbe,.cv-escena.cv-fuera::before{animation-play-state:paused}
+
+/* ---------- Flechas y contador ---------- */
+.cv-ctrl{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:18px;padding:14px 0 6px}
+.cv-escena.cv-uno .cv-ctrl{display:none}
+.cv-flecha{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:#fff;color:var(--verde-oscuro,#087d6c);border:2px solid var(--verde-principal,#089279);box-shadow:0 8px 18px rgba(8,146,121,.22);
+  transition:transform .3s cubic-bezier(.3,1.8,.5,1),background .25s,color .25s,border-color .25s,opacity .25s}
+.cv-flecha:hover:not(:disabled){background:var(--fucsia,#e91e83);border-color:var(--fucsia,#e91e83);color:#fff;transform:scale(1.1)}
+.cv-flecha:disabled{opacity:.4;cursor:default}
+.cv-cuenta{min-width:86px;text-align:center;padding:8px 16px;border-radius:99px;background:#fff;border:1px solid var(--gris-borde,#dce9e5);
+  font:700 .85rem var(--fuente-principal,"Montserrat",system-ui,sans-serif);color:var(--verde-oscuro,#087d6c);box-shadow:0 6px 14px rgba(8,146,121,.14)}
+.cv-cuenta b{color:var(--fucsia,#e91e83);font-weight:800}
+.cv-cuenta i{font-style:normal}
+
+/* ---------- Etiqueta que sigue al cursor ---------- */
+.cv-etiqueta{position:fixed;left:0;top:0;z-index:1300;pointer-events:none;opacity:0;transition:opacity .2s;will-change:transform}
+.cv-etiqueta.visible{opacity:1}
+.cv-etiqueta span{display:block;max-width:230px;padding:7px 14px;border-radius:99px;background:var(--fucsia,#e91e83);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font:800 .74rem var(--fuente-principal,"Montserrat",system-ui,sans-serif);letter-spacing:.01em;box-shadow:0 8px 20px rgba(233,30,131,.4)}
+
+/* ---------- Celular ---------- */
+@media (max-width:620px){
+  .cv-escena.cv-on{border-radius:var(--radio-lg,24px);padding-top:22px}
+  .cv-orbe{filter:blur(50px)}
+  .cv-orbe-1{width:260px;height:260px}.cv-orbe-2{width:220px;height:220px}.cv-orbe-3{width:200px;height:200px}
+  .cv-flecha{width:42px;height:42px}
+}
+@media (pointer:coarse){.cv-etiqueta{display:none}}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion:reduce){
+  .cv-on .cg-card,.cv-aro,.cv-orbe,.cv-escena.cv-on::before{animation:none}
+}
